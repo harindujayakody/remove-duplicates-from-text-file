@@ -65,6 +65,18 @@ class TestRemoveDuplicates(unittest.TestCase):
 
         self.assertEqual(content, ["හෙලෝ", "world", "🌟"])
 
+    def test_final_line_without_newline_deduplicates_and_sorts(self):
+        in_path = os.path.join(self.test_dir.name, "no_newline.txt")
+        out_path = os.path.join(self.test_dir.name, "out.txt")
+        with open(in_path, "w", encoding="utf-8") as f:
+            f.write("zebra\napple\nzebra")
+        self.assertEqual(remove_duplicates(in_path, out_path), (1, 2))
+        with open(out_path, encoding="utf-8") as f:
+            self.assertEqual(f.read(), "apple\nzebra\n")
+
+    def test_positional_input(self):
+        self.assertEqual(parse_args(["source.txt"]).input_file, "source.txt")
+
     def test_parse_args_defaults(self):
         args = parse_args([])
         self.assertEqual(args.input_file, "input.txt")

@@ -41,7 +41,8 @@ The cleaned unique lines will be saved to `new.txt` and a summary report will be
 You can specify custom input and output files using command-line arguments:
 
 ```bash
-# Specify custom input and output files
+# Specify custom input and output files (or use a positional input)
+python main.py myfile.txt -o cleaned.txt
 python main.py -i myfile.txt -o cleaned.txt
 
 # Preserve original line order without alphabetical sorting

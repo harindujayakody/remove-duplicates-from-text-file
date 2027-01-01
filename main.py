@@ -19,8 +19,8 @@ def remove_duplicates(input_file, output_file, sort_lines=True, encoding='utf-8'
     if not os.path.exists(input_file):
         raise FileNotFoundError(f"Input file not found: {input_file}")
 
-    with open(input_file, 'r', encoding=encoding, errors='replace') as file:
-        lines = file.readlines()
+    with open(input_file, 'r', encoding=encoding) as file:
+        lines = file.read().splitlines()
 
     seen = set()
     unique_lines = []
@@ -37,7 +37,8 @@ def remove_duplicates(input_file, output_file, sort_lines=True, encoding='utf-8'
         unique_lines.sort()
 
     with open(output_file, 'w', encoding=encoding) as file:
-        file.writelines(unique_lines)
+        for line in unique_lines:
+            file.write(line + '\n')
 
     return duplicate_count, len(unique_lines)
 
@@ -45,10 +46,11 @@ def parse_args(args=None):
     parser = argparse.ArgumentParser(
         description="Remove duplicate lines from a text file and sort unique lines."
     )
+    parser.add_argument("positional_input", nargs="?", help="Input file (alternative to --input)")
     parser.add_argument(
         "-i", "--input",
         dest="input_file",
-        default="input.txt",
+        default=None,
         help="Path to the input text file (default: input.txt)"
     )
     parser.add_argument(
@@ -74,10 +76,14 @@ def parse_args(args=None):
         default="utf-8",
         help="File encoding (default: utf-8)"
     )
-    return parser.parse_args(args)
+    parsed = parser.parse_args(args)
+    if parsed.positional_input and parsed.input_file:
+        parser.error("specify either a positional input file or --input, not both")
+    parsed.input_file = parsed.input_file or parsed.positional_input or "input.txt"
+    return parsed
 
-def main():
-    args = parse_args()
+def main(argv=None):
+    args = parse_args(argv)
 
     if not os.path.exists(args.input_file):
         print(f"\033[31mError: Input file '{args.input_file}' not found.\033[0m", file=sys.stderr)
@@ -91,7 +97,7 @@ def main():
             sort_lines=args.sort_lines,
             encoding=args.encoding
         )
-    except Exception as e:
+    except (OSError, UnicodeError, LookupError) as e:
         print(f"\033[31mError processing file: {e}\033[0m", file=sys.stderr)
         sys.exit(1)
 
